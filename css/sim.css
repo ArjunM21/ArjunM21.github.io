@@ -1,0 +1,94 @@
+/* Fleet dispatch hero simulation. Everything is scoped under .sim. */
+.sim { container-type: inline-size; width: 100%; min-width: 0; }
+.sim *, .sim *::before, .sim *::after { box-sizing: border-box; }
+.sim .sim-panel {
+  background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px; font: 13px/1.35 var(--font-sans); text-align: left;
+}
+.sim .sim-panel p { margin: 0; max-width: none; }
+.sim .sim-label, .sim .sim-clock, .sim .sim-name, .sim .sim-meter-label, .sim .sim-state,
+.sim .sim-end, .sim .sim-legend, .sim .sim-play {
+  font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em;
+}
+.sim .sim-label { font-size: 11px; color: var(--muted); }
+.sim .sim-sub { font-size: 11px; color: var(--muted); }
+
+.sim .sim-head { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.sim .sim-title { display: flex; flex-direction: column; min-width: 0; }
+.sim .sim-clock { font-size: 15px; font-variant-numeric: tabular-nums; }
+.sim button { margin: 0; color: var(--text); cursor: pointer; border-radius: 6px; }
+.sim .sim-play { min-width: 76px; min-height: 44px; font-size: 11px; background: var(--surface-2); border: 1px solid var(--control-line); }
+.sim button:hover { border-color: var(--muted); }
+.sim button:focus-visible, .sim input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.sim .sim-tree { position: relative; padding-top: 10px; }
+.sim .sim-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.sim .sim-links path { fill: none; stroke: var(--link); stroke-width: calc(1px + var(--share, .25) * 11px); transition: stroke-width .25s linear, opacity .25s linear; }
+.sim .sim-links path.is-spiked { stroke: var(--danger); }
+.sim .sim-meta { position: relative; width: max-content; max-width: 100%; margin: 0 auto; padding: 5px 14px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
+.sim .sim-meta .sim-label { color: var(--text); }
+.sim .sim-sites { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 34px; }
+
+.sim .sim-site { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 44px; padding: 8px;
+  font: inherit; text-align: left; background: var(--surface-2); border: 1px solid var(--control-line); }
+.sim .sim-site.is-spiked { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); cursor: default; }
+.sim .sim-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+.sim .sim-name { font-size: 11px; white-space: nowrap; }
+.sim .sim-share { font: 600 17px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.sim .sim-load { position: relative; display: flex; height: 14px; background: var(--surface); border: 1px solid var(--line); }
+.sim .sim-fixed { background: var(--muted); opacity: .7; }
+.sim .sim-flex { background: var(--link); border-left: 1px solid var(--surface); }
+.sim .sim-fixed, .sim .sim-flex { height: 100%; transition: width .25s linear; }
+.sim .sim-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); box-shadow: 0 0 0 1px var(--surface); transition: left .25s linear; }
+.sim .sim-meter { display: flex; align-items: center; gap: 5px; }
+.sim .sim-meter-label { flex: 0 0 39px; font-size: 10.5px; color: var(--muted); }
+.sim .sim-track { flex: 1; height: 6px; background: var(--line); border: 1px solid var(--control-line); overflow: hidden; }
+.sim .sim-fill { display: block; width: 100%; height: 100%; transform-origin: left; transition: transform .25s linear; }
+.sim .sim-batt .sim-fill { background: var(--muted); }
+.sim .sim-price .sim-fill { background: var(--accent-2); }
+.sim .sim-carbon .sim-fill { background: var(--accent); }
+.sim .sim-site.is-spiked .sim-price .sim-fill { background: var(--danger); }
+.sim .sim-state { font-size: 10.5px; color: var(--link); white-space: nowrap; }
+.sim .is-spiked .sim-state { color: var(--danger); font-weight: 700; }
+
+.sim .sim-panel .sim-key { margin-top: 6px; font-size: 11px; color: var(--muted); }
+.sim .sim-pref { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sim .sim-pref-head { display: flex; justify-content: space-between; align-items: baseline; }
+.sim .sim-pref-value { font: 12px var(--font-mono); }
+.sim .sim-slider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.sim .sim-end { font-size: 11px; }
+.sim .sim-end-cost { color: var(--accent-2); }
+.sim .sim-end-co2 { color: var(--accent); }
+.sim input[type="range"] { width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--link); cursor: pointer; }
+
+.sim .sim-readouts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sim .sim-readout { font: 600 20px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+.sim .sim-cost { color: var(--accent-2); }
+.sim .sim-co2 { color: var(--accent); }
+.sim .sim-panel .sim-status { margin-top: 4px; margin-bottom: 8px; min-height: 2.7em; font-size: 12px; color: var(--muted); }
+.sim .sim-chart { height: 130px; }
+.sim .sim-chart canvas { display: block; width: 100%; height: 100%; }
+.sim .sim-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 10px; color: var(--muted); }
+.sim .sim-legend span::before { content: ""; display: inline-block; width: 16px; margin-right: 6px; vertical-align: middle; border-top: 2px solid; }
+.sim .sim-legend .sim-key-price::before { border-color: var(--accent-2); }
+.sim .sim-legend .sim-key-co2::before { border-color: var(--accent); }
+.sim .sim-legend .sim-key-base::before { border-top-style: dashed; border-color: var(--muted); }
+.sim .sim-panel .sim-caption { margin-top: 8px; font-size: 11px; color: var(--muted); }
+
+@container (max-width: 440px) {
+  .sim .sim-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin-top: 16px; }
+  .sim .sim-chart { height: 110px; }
+  .sim .sim-links path { stroke-width: calc(1px + var(--share, .25) * 5px); }
+}
+@container (max-width: 300px) {
+  .sim .sim-panel { padding: 10px; }
+  .sim .sim-end { font-size: 10px; letter-spacing: 0; }
+  .sim .sim-slider-row { gap: 6px; }
+}
+.sim .sim-still * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sim * { transition: none !important; }
+}

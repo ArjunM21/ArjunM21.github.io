@@ -1,0 +1,7 @@
+.ai/
+AGENTS.md
+CLAUDE.md
+.claude/
+.DS_Store
+*.log
+DESIGN.md
